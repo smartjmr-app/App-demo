@@ -1247,7 +1247,8 @@ function buildSingleJMRHtml(j, jItems) {
   }).join('');
   const sigGrid = buildTag('div', 'style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;text-align:center;font-size:12px"', sigBoxes);
 
-  return hdrBox + tbl + sumTbl + attNote + sigGrid;
+  const wm = '<div style="position:relative;height:0;overflow:visible;text-align:center;pointer-events:none"><div style="position:relative;top:170px;transform:rotate(-28deg);font-size:40px;font-weight:900;color:#fca5a5;opacity:0.45;letter-spacing:2px">DEMO ONLY • NOT FOR BILLING</div></div>';
+return wm + hdrBox + tbl + sumTbl + attNote + sigGrid;
 }
 
 function printSelectedPDF() {
@@ -1258,7 +1259,6 @@ function printSelectedPDF() {
     const brk = idx < chosen.length - 1 ? 'page-break-after:always;' : '';
     return '<div style="' + brk + '">' + buildSingleJMRHtml(j, jItems) + '</div>';
   }).join('');
-  const wm = '<div style="position:fixed;top:42%;left:8%;transform:rotate(-32deg);font-size:46px;font-weight:900;color:rgba(220,38,38,0.16);pointer-events:none;z-index:9999;white-space:nowrap">DEMO ONLY • NOT FOR BILLING</div>';
 $('printArea').innerHTML = wm + pages;
   window.print();
 }
