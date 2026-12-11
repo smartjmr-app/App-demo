@@ -1258,7 +1258,8 @@ function printSelectedPDF() {
     const brk = idx < chosen.length - 1 ? 'page-break-after:always;' : '';
     return '<div style="' + brk + '">' + buildSingleJMRHtml(j, jItems) + '</div>';
   }).join('');
-  $('printArea').innerHTML = pages;
+  const wm = '<div style="position:fixed;top:42%;left:8%;transform:rotate(-32deg);font-size:46px;font-weight:900;color:rgba(220,38,38,0.16);pointer-events:none;z-index:9999;white-space:nowrap">DEMO ONLY • NOT FOR BILLING</div>';
+$('printArea').innerHTML = wm + pages;
   window.print();
 }
 
@@ -1379,7 +1380,7 @@ function exportSelectedExcel() {
   const fileName = chosen.length === 1
     ? String(chosen[0].JMR_No || 'JMR').replace(/[^a-zA-Z0-9_-]/g, '_') + '.xls'
     : 'Selected_JMRs_' + chosen.length + '.xls';
-  downloadXlsx(sheets, fileName);
+    downloadXlsx(sheets, 'DEMO_ONLY_' + fileName);
 }
 
 function exportMB() {
@@ -1389,7 +1390,7 @@ function exportMB() {
   };
   const tabName = String(curJ.JMR_No || 'JMR_Sheet').replace(/[\\/?*[\]:]/g, '_').slice(0, 28);
   const safeName = (curJ.JMR_No || 'JMR').replace(/[^a-zA-Z0-9_-]/g, '_');
-  downloadXlsx([{ name: tabName, rows: buildJMRRows(curJ, items) }], safeName + '.xls');
+    downloadXlsx([{ name: tabName, rows: buildJMRRows(curJ, items) }], 'DEMO_ONLY_' + safeName + '.xls');
 }
 function stCls(s) {
   if (s === 'Approved') return 'bdg-g';
