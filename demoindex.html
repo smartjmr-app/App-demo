@@ -1143,7 +1143,8 @@ function prtPDF() {
   const attNote = sitePhotoData
     ? '<div style="margin-top:6px;font-size:11px;font-style:italic;color:#334155">(Note: Site Proof Photo is attached to this JMR — view full image in SmartJMR App)</div>'
     : '';
-  $('printArea').innerHTML = hdrBox + tbl + sumTbl + attNote + sigGrid;
+  const demoBar = '<div style="border:2px solid #dc2626;color:#dc2626;text-align:center;font-weight:800;font-size:12px;padding:4px;margin-bottom:8px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT VALID FOR RA BILLING)</div>';
+  $('printArea').innerHTML = demoBar + hdrBox + tbl + sumTbl + attNote + sigGrid;
   window.print();
 }
 
