@@ -50,7 +50,7 @@ canvas.pad{width:100%;height:95px;background:#fff;border:1px dashed #94a3b8;bord
 @media print {
   body * { visibility: hidden !important; }
   #printArea, #printArea * { visibility: visible !important; }
-  #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 14mm; background: #fff; }
+  #printArea::after { content: "DEMO ONLY • NOT FOR BILLING"; position: fixed; top: 45%; left: 10%; transform: rotate(-30deg); font-size: 42px; font-weight: 900; color: rgba(220, 38, 38, 0.25); z-index: 9999; pointer-events: none; }
 }
 #printArea{display:none}
 table.a4{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
@@ -1143,7 +1143,8 @@ function prtPDF() {
   const attNote = sitePhotoData
     ? '<div style="margin-top:6px;font-size:11px;font-style:italic;color:#334155">(Note: Site Proof Photo is attached to this JMR — view full image in SmartJMR App)</div>'
     : '';
-  $('printArea').innerHTML = hdrBox + tbl + sumTbl + attNote + sigGrid;
+  const demoBar = '<div style="border:2px solid #dc2626;color:#dc2626;text-align:center;font-weight:800;font-size:12px;padding:4px;margin-bottom:8px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT VALID FOR RA BILLING)</div>';
+  $('printArea').innerHTML = demoBar + hdrBox + tbl + sumTbl + attNote + sigGrid;
   window.print();
 }
 
@@ -1158,7 +1159,7 @@ function buildSingleJMRHtml(j, jItems) {
     buildTag('tr', '',
       buildTag('td', 'style="width:74px;text-align:center;vertical-align:middle;padding:6px"', logoSvg) +
       buildTag('td', 'colspan="3" style="text-align:center;vertical-align:middle"',
-        '<div style="font-size:18px;font-weight:800;letter-spacing:0.6px">JOINT MEASUREMENT REPORT</div>'
+              '<div style="font-size:18px;font-weight:800;letter-spacing:0.6px">JOINT MEASUREMENT REPORT</div><div style="color:#dc2626;font-size:11px;font-weight:800;margin-top:3px;letter-spacing:0.5px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT FOR BILLING)</div>'
       )
     ) +
     buildTag('tr', '',
@@ -1247,7 +1248,9 @@ function buildSingleJMRHtml(j, jItems) {
   }).join('');
   const sigGrid = buildTag('div', 'style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;text-align:center;font-size:12px"', sigBoxes);
 
-  return hdrBox + tbl + sumTbl + attNote + sigGrid;
+    const topStamp = '<div style="border:2px solid #dc2626;color:#dc2626;text-align:center;font-weight:800;font-size:12px;padding:4px;margin-bottom:8px;letter-spacing:1px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT VALID FOR RA BILLING)</div>';
+  const wm = '<div style="position:relative;height:0;overflow:visible;text-align:center;pointer-events:none;z-index:9999"><div style="position:relative;top:-340px;transform:rotate(-28deg);font-size:38px;font-weight:900;color:#dc2626;opacity:0.28;letter-spacing:2px">DEMO ONLY • NOT FOR BILLING</div></div>';
+  return topStamp + hdrBox + tbl + sumTbl + attNote + sigGrid + wm;
 }
 
 function printSelectedPDF() {
@@ -1258,7 +1261,8 @@ function printSelectedPDF() {
     const brk = idx < chosen.length - 1 ? 'page-break-after:always;' : '';
     return '<div style="' + brk + '">' + buildSingleJMRHtml(j, jItems) + '</div>';
   }).join('');
-  $('printArea').innerHTML = pages;
+  const demoBar = '<div style="border:2px solid #dc2626;color:#dc2626;text-align:center;font-weight:800;font-size:12px;padding:4px;margin-bottom:8px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT VALID FOR RA BILLING)</div>';
+  $('printArea').innerHTML = demoBar + pages;
   window.print();
 }
 
@@ -1379,7 +1383,7 @@ function exportSelectedExcel() {
   const fileName = chosen.length === 1
     ? String(chosen[0].JMR_No || 'JMR').replace(/[^a-zA-Z0-9_-]/g, '_') + '.xls'
     : 'Selected_JMRs_' + chosen.length + '.xls';
-  downloadXlsx(sheets, fileName);
+    downloadXlsx(sheets, 'DEMO_ONLY_' + fileName);
 }
 
 function exportMB() {
@@ -1389,7 +1393,7 @@ function exportMB() {
   };
   const tabName = String(curJ.JMR_No || 'JMR_Sheet').replace(/[\\/?*[\]:]/g, '_').slice(0, 28);
   const safeName = (curJ.JMR_No || 'JMR').replace(/[^a-zA-Z0-9_-]/g, '_');
-  downloadXlsx([{ name: tabName, rows: buildJMRRows(curJ, items) }], safeName + '.xls');
+    downloadXlsx([{ name: tabName, rows: buildJMRRows(curJ, items) }], 'DEMO_ONLY_' + safeName + '.xls');
 }
 function stCls(s) {
   if (s === 'Approved') return 'bdg-g';
