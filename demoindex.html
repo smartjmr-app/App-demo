@@ -50,7 +50,7 @@ canvas.pad{width:100%;height:95px;background:#fff;border:1px dashed #94a3b8;bord
 @media print {
   body * { visibility: hidden !important; }
   #printArea, #printArea * { visibility: visible !important; }
-  #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 14mm; background: #fff; }
+  #printArea::after { content: "DEMO ONLY • NOT FOR BILLING"; position: fixed; top: 45%; left: 10%; transform: rotate(-30deg); font-size: 42px; font-weight: 900; color: rgba(220, 38, 38, 0.25); z-index: 9999; pointer-events: none; }
 }
 #printArea{display:none}
 table.a4{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
