@@ -50,7 +50,7 @@ canvas.pad{width:100%;height:95px;background:#fff;border:1px dashed #94a3b8;bord
 @media print {
   body * { visibility: hidden !important; }
   #printArea, #printArea * { visibility: visible !important; }
-  #printArea::after { content: "DEMO ONLY • NOT FOR BILLING"; position: fixed; top: 45%; left: 10%; transform: rotate(-30deg); font-size: 42px; font-weight: 900; color: rgba(220, 38, 38, 0.25); z-index: 9999; pointer-events: none; }
+  #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 14mm; background: #fff; }
 }
 #printArea{display:none}
 table.a4{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
@@ -93,7 +93,11 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
         <p style="font-size:12px;color:#64748b">Sign in with your email</p>
       </div>
       <div class="fg"><input id="lEmail" type="email" placeholder="name@company.com" /></div>
-      <button class="btn" onclick="doLogin()">Sign In</button>
+      <div id="pinBox" class="fg hidden">
+        <label id="pinLbl">Enter Security PIN (4–8 Digits)</label>
+        <input id="lPin" type="password" inputmode="numeric" maxlength="8" placeholder="e.g. DDMMYYYY or 123456" />
+      </div>
+      <button id="lBtn" class="btn" onclick="doLogin()">Continue →</button>
     </div>
   </section>
   <main id="appMain" class="box hidden">
@@ -179,15 +183,25 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
           <div class="fg"><label>Name *</label><input id="tmName" /></div>
           <div class="fg"><label>Email *</label><input id="tmEmail" type="email" /></div>
         </div>
-        <div class="g2">
+                <div class="g2">
           <div class="fg">
             <label>Role *</label>
             <select id="tmRole">
-  <option value="Prepared_By">Prepared By (Level 1)</option>
-  <option value="Verified_By">Verified By (Level 2)</option>
-  <option value="Approved_By">Approved By (Level 3)</option>
-</select>
+              <option value="Prepared_By">Prepared By (Level 1)</option>
+              <option value="Verified_By">Verified By (Level 2)</option>
+              <option value="Approved_By">Approved By (Level 3)</option>
+              <option value="Admin_Only">Admin Only (Project &amp; Team)</option>
+            </select>
           </div>
+          <div class="fg">
+            <label>Admin Level</label>
+            <select id="tmAdm">
+              <option value="No">No (Regular User)</option>
+              <option value="Site_Admin">Site Admin (Site Projects &amp; Team)</option>
+              <option value="Yes">HO Admin (All Company Projects)</option>
+            </select>
+          </div>
+        </div>
           <div class="fg"><label>Admin?</label><select id="tmAdm"><option value="No">No</option><option value="Yes">Yes</option></select></div>
         </div>
         <div class="fg"><label>Assigned Towers:</label><div id="zChks" class="chks"></div></div>
@@ -303,7 +317,8 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
 </div>
 <div id="printArea"></div>
   <script>
-const API = "https://script.google.com/macros/s/AKfycbztlCddeA3QlA1wYyRAiwyMte9479dR_IT3tcPeNhvW4hIitGw217FNsjrmrQzhdIA/exec";
+const API =
+"https://script.google.com/macros/s/AKfycbztlCddeA3QlA1wYyRAiwyMte9479dR_IT3tcPeNhvW4hIitGw217FNsjrmrQzhdIA/exec";
 const ALLOWED_HOSTS = ['smart-jmr.netlify.app', 'github.io'];
 const $ = id => document.getElementById(id);
 
@@ -326,7 +341,7 @@ window.onload = async () => {
   if (cached) DB = JSON.parse(cached);
   if (uMail) {
     $('lEmail').value = uMail;
-    if (DB.users.length) checkUser(uMail);
+    if (uMail === 'demo@smartjmr.com' && DB.users.length) checkUser(uMail);
     await syncData(false);
   }
 };
@@ -334,7 +349,7 @@ window.onload = async () => {
 const cls = id => $(id).classList.add('hidden');
 const uid = () => 'ID-' + Math.random().toString(36).slice(2, 9).toUpperCase();
 const normRole = r => ({ Contractor_Engg: 'Prepared_By', Contractor_PM: 'Verified_By', Client_PM: 'Approved_By' }[r] || r);
-const roleLabel = r => ({ Prepared_By: 'Prepared By', Verified_By: 'Verified By', Approved_By: 'Approved By' }[normRole(r)] || r);
+const roleLabel = r => ({ Prepared_By: 'Prepared By', Verified_By: 'Verified By', Approved_By: 'Approved By', Admin_Only: 'Admin Only' }[normRole(r)] || r);
 
 async function syncData(showSpin = true) {
   if (showSpin) $('ldr').classList.remove('hidden');
@@ -352,13 +367,53 @@ async function syncData(showSpin = true) {
   $('ldr').classList.add('hidden');
 }
 
+let pinMode = 'CHECK'; // CHECK | SET | ENTER
+let pinMode = 'CHECK';
 async function doLogin() {
   const m = $('lEmail').value.trim().toLowerCase();
   if (!m) return alert('Enter email');
   uMail = m;
-  localStorage.setItem('jmr_mail', m);
-  await syncData(true);
-  checkUser(m);
+
+  if (pinMode === 'CHECK') {
+    await syncData(true);
+    const recs = DB.users.filter(u => String(u.User_Email).trim().toLowerCase() === m && String(u.Status).trim().toLowerCase() === 'active');
+    if (!recs.length) return alert('Email not registered or inactive. Contact your Admin.');
+    if (m === 'demo@smartjmr.com') {
+      localStorage.setItem('jmr_mail', m);
+      return checkUser(m);
+    }
+    const savedPin = String(recs[0].User_PIN || '').trim();
+    $('pinBox').classList.remove('hidden');
+    if (!savedPin) {
+      pinMode = 'SET';
+      $('pinLbl').innerText = 'First-Time Setup: Create PIN (e.g. DDMMYYYY or 4–8 digits)';
+      $('lBtn').innerText = 'Set PIN & Sign In';
+    } else {
+      pinMode = 'ENTER';
+      $('pinLbl').innerText = 'Enter Your Security PIN (4–8 Digits)';
+      $('lBtn').innerText = 'Sign In';
+    }
+    $('lPin').focus();
+    return;
+  }
+
+  const p = ($('lPin').value || '').trim();
+  if (!/^\d{4,8}$/.test(p)) return alert('Please enter any 4 to 8 digit number (e.g. 123456 or DDMMYYYY)');
+
+  if (pinMode === 'SET') {
+    $('ldr').classList.remove('hidden');
+    await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'setPin', userEmail: m, pin: p }) });
+    await syncData(true);
+    localStorage.setItem('jmr_mail', m);
+    checkUser(m);
+  } else if (pinMode === 'ENTER') {
+    const recs = DB.users.filter(u => String(u.User_Email).trim().toLowerCase() === m && String(u.Status).trim().toLowerCase() === 'active');
+    if (String(recs[0].User_PIN || '').trim() !== p) {
+      return alert('❌ Incorrect PIN! Try again or ask your Admin to reset.');
+    }
+    localStorage.setItem('jmr_mail', m);
+    checkUser(m);
+  }
 }
 
 function checkUser(m) {
@@ -372,9 +427,10 @@ function checkUser(m) {
   const up = DB.projects.find(p => String(p.Project_ID) === String(uRecs[0].Project_ID));
   if (up && up.Company_Name) $('compTitle').innerText = up.Company_Name;
 
-  const adm = uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'yes');
-  $('btnNewP').classList.toggle('hidden', !adm);
-  $('navTeam').classList.toggle('hidden', !adm);
+    const isHO = uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'yes');
+  const isAnyAdm = isHO || uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'site_admin');
+  $('btnNewP').classList.toggle('hidden', !isAnyAdm);
+  $('navTeam').classList.toggle('hidden', !isAnyAdm);
 
   onStatusFilterChange();
   renderProj();
@@ -1123,7 +1179,7 @@ function prtPDF() {
     buildTag('tr', '',
       buildTag('td', 'style="width:74px;text-align:center;vertical-align:middle;padding:6px"', logoSvg) +
       buildTag('td', 'colspan="3" style="text-align:center;vertical-align:middle"',
-        '<div style="font-size:18px;font-weight:800;letter-spacing:0.6px">JOINT MEASUREMENT REPORT</div>'
+        '<div style="font-size:18px;font-weight:800;letter-spacing:0.6px">JOINT MEASUREMENT REPORT (DEMO COPY)</div>'
       )
     ) +
     buildTag('tr', '',
@@ -1143,8 +1199,7 @@ function prtPDF() {
   const attNote = sitePhotoData
     ? '<div style="margin-top:6px;font-size:11px;font-style:italic;color:#334155">(Note: Site Proof Photo is attached to this JMR — view full image in SmartJMR App)</div>'
     : '';
-  const demoBar = '<div style="border:2px solid #dc2626;color:#dc2626;text-align:center;font-weight:800;font-size:12px;padding:4px;margin-bottom:8px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT VALID FOR RA BILLING)</div>';
-  $('printArea').innerHTML = demoBar + hdrBox + tbl + sumTbl + attNote + sigGrid;
+  $('printArea').innerHTML = hdrBox + tbl + sumTbl + attNote + sigGrid;
   window.print();
 }
 
@@ -1159,7 +1214,7 @@ function buildSingleJMRHtml(j, jItems) {
     buildTag('tr', '',
       buildTag('td', 'style="width:74px;text-align:center;vertical-align:middle;padding:6px"', logoSvg) +
       buildTag('td', 'colspan="3" style="text-align:center;vertical-align:middle"',
-              '<div style="font-size:18px;font-weight:800;letter-spacing:0.6px">JOINT MEASUREMENT REPORT</div><div style="color:#dc2626;font-size:11px;font-weight:800;margin-top:3px;letter-spacing:0.5px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT FOR BILLING)</div>'
+        '<div style="font-size:18px;font-weight:800;letter-spacing:0.6px">JOINT MEASUREMENT REPORT (DEMO COPY)</div>'
       )
     ) +
     buildTag('tr', '',
@@ -1248,9 +1303,7 @@ function buildSingleJMRHtml(j, jItems) {
   }).join('');
   const sigGrid = buildTag('div', 'style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;text-align:center;font-size:12px"', sigBoxes);
 
-    const topStamp = '<div style="border:2px solid #dc2626;color:#dc2626;text-align:center;font-weight:800;font-size:12px;padding:4px;margin-bottom:8px;letter-spacing:1px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT VALID FOR RA BILLING)</div>';
-  const wm = '<div style="position:relative;height:0;overflow:visible;text-align:center;pointer-events:none;z-index:9999"><div style="position:relative;top:-340px;transform:rotate(-28deg);font-size:38px;font-weight:900;color:#dc2626;opacity:0.28;letter-spacing:2px">DEMO ONLY • NOT FOR BILLING</div></div>';
-  return topStamp + hdrBox + tbl + sumTbl + attNote + sigGrid + wm;
+  return hdrBox + tbl + sumTbl + attNote + sigGrid;
 }
 
 function printSelectedPDF() {
@@ -1261,8 +1314,7 @@ function printSelectedPDF() {
     const brk = idx < chosen.length - 1 ? 'page-break-after:always;' : '';
     return '<div style="' + brk + '">' + buildSingleJMRHtml(j, jItems) + '</div>';
   }).join('');
-  const demoBar = '<div style="border:2px solid #dc2626;color:#dc2626;text-align:center;font-weight:800;font-size:12px;padding:4px;margin-bottom:8px">⚠️ DEMO VERSION — FOR EVALUATION ONLY (NOT VALID FOR RA BILLING)</div>';
-  $('printArea').innerHTML = demoBar + pages;
+  $('printArea').innerHTML = pages;
   window.print();
 }
 
@@ -1273,7 +1325,7 @@ function buildJMRRows(j, jItems) {
   const clientName = (compObj && compObj.Company_Name) ? compObj.Company_Name : $('compTitle').innerText;
 
   const aoa = [
-    ['JOINT MEASUREMENT REPORT'],
+    ['JOINT MEASUREMENT REPORT (DEMO COPY)'],
     ['Project: ' + j.Project_Name, '', '', '', '', '', '', 'JMR No: ' + j.JMR_No + revTxt],
     ['Client: ' + clientName, '', '', '', '', '', '', 'Date: ' + String(j.JMR_Date).slice(0, 10)],
     ['Contractor: ' + j.Contractor_Name, '', '', '', '', '', '', 'Location: ' + j.Zone],
@@ -1383,7 +1435,7 @@ function exportSelectedExcel() {
   const fileName = chosen.length === 1
     ? String(chosen[0].JMR_No || 'JMR').replace(/[^a-zA-Z0-9_-]/g, '_') + '.xls'
     : 'Selected_JMRs_' + chosen.length + '.xls';
-    downloadXlsx(sheets, 'DEMO_ONLY_' + fileName);
+  downloadXlsx(sheets, fileName);
 }
 
 function exportMB() {
@@ -1393,7 +1445,7 @@ function exportMB() {
   };
   const tabName = String(curJ.JMR_No || 'JMR_Sheet').replace(/[\\/?*[\]:]/g, '_').slice(0, 28);
   const safeName = (curJ.JMR_No || 'JMR').replace(/[^a-zA-Z0-9_-]/g, '_');
-    downloadXlsx([{ name: tabName, rows: buildJMRRows(curJ, items) }], 'DEMO_ONLY_' + safeName + '.xls');
+  downloadXlsx([{ name: tabName, rows: buildJMRRows(curJ, items) }], safeName + '.xls');
 }
 function stCls(s) {
   if (s === 'Approved') return 'bdg-g';
@@ -1409,8 +1461,10 @@ function swProjFolder(f) {
 }
 
 function renderProj() {
-  const adm = uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'yes');
-  const list = DB.projects.filter(p => (p.Project_Status || 'In Progress') === projFolder);
+    const isHO = uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'yes');
+  const myPids = uRecs.map(u => String(u.Project_ID));
+  const adm = isHO || uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'site_admin');
+  const list = DB.projects.filter(p => (p.Project_Status || 'In Progress') === projFolder && (isHO || myPids.includes(String(p.Project_ID))));
   $('projList').innerHTML = list.length ? list.map(p => {
     const acts = adm ? '<div style="margin-top:8px;display:flex;gap:6px">' +
       '<button class="btn bout bsm" onclick="openProj(\'' + p.Project_ID + '\')">✎ Edit</button>' +
@@ -1444,8 +1498,18 @@ async function saveProj() {
     Zones_List: $('pZones').value.trim(), Contractors_List: $('pCont').value.trim(),
     Project_Status: $('epStatus').value || 'In Progress', Account_Status: 'Active'
   };
+    const isEdit = DB.projects.some(x => String(x.Project_ID) === String(proj.Project_ID));
   $('ldr').classList.remove('hidden');
   await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'saveProject', userEmail: uMail, project: proj }) });
+  const isHO = uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'yes');
+  if (!isHO && !isEdit) {
+    const autoMem = {
+      User_ID: uid(), Project_ID: proj.Project_ID, User_Name: uRecs[0].User_Name,
+      User_Email: uMail, Role: uRecs[0].Role || 'Admin_Only', Is_Company_Admin: 'Site_Admin',
+      Assigned_Zones: proj.Zones_List, Assigned_Contractors: proj.Contractors_List, Status: 'Active'
+    };
+    await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'saveMember', userEmail: uMail, member: autoMem }) });
+  }
   cls('pMdl'); await syncData(true);
 }
 
@@ -1459,7 +1523,9 @@ async function togProjSt(id) {
 }
 
 function renderTeamProj() {
-  const list = DB.projects.filter(p => (p.Project_Status || 'In Progress') === 'In Progress');
+    const isHO = uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'yes');
+  const myPids = uRecs.map(u => String(u.Project_ID));
+  const list = DB.projects.filter(p => (p.Project_Status || 'In Progress') === 'In Progress' && (isHO || myPids.includes(String(p.Project_ID))));
   $('teamProjList').innerHTML = list.map(p =>
     '<div class="card row"><div><b>' + p.Project_Name + '</b><div style="font-size:11px;color:#64748b">' + (p.Zones_List || '') + '</div></div>' +
     '<button class="btn bsm" onclick="openTeam(\'' + p.Project_ID + '\')">👥 Map Team</button></div>'
@@ -1475,9 +1541,11 @@ function openTeam(pid) {
   $('cChks').innerHTML = String(p.Contractors_List || '').split(',').map(s => s.trim()).filter(Boolean)
     .map(c => '<label class="pill"><input type="checkbox" value="' + c + '" checked />' + c + '</label>').join('');
   const mems = DB.users.filter(u => String(u.Project_ID) === String(pid));
-  $('memList').innerHTML = mems.map(m =>
-    '<div class="card" style="padding:8px"><div class="row"><b>' + m.User_Name + ' (' + roleLabel(m.Role) + ')</b><span class="bdg">' + m.Status + '</span></div>' +
-    '<div style="font-size:11px;color:#475569">' + m.User_Email + ' • Towers: ' + m.Assigned_Zones + '</div></div>'
+    $('memList').innerHTML = mems.map(m =>
+    '<div class="card" style="padding:8px"><div class="row"><b>' + m.User_Name + ' (' + roleLabel(m.Role) + ')</b>' +
+    '<div><button type="button" onclick="resetUserPin(\'' + m.User_Email + '\')" style="font-size:10px;padding:2px 6px;margin-right:4px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:4px;cursor:pointer">🔑 Reset PIN</button>' +
+    '<span class="bdg">' + m.Status + '</span></div></div>' +
+    '<div style="font-size:11px;color:#475569">' + m.User_Email + ' • Admin: ' + (m.Is_Company_Admin || 'No') + ' • Towers: ' + m.Assigned_Zones + '</div></div>'
   ).join('');
   $('tMdl').classList.remove('hidden');
 }
@@ -1494,6 +1562,13 @@ async function saveMember() {
   $('ldr').classList.remove('hidden');
   await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'saveMember', userEmail: uMail, member: mem }) });
   cls('tMdl'); await syncData(true);
+}
+async function resetUserPin(targetEmail) {
+  if (!confirm('Reset 6-digit PIN for ' + targetEmail + '? They will set a new PIN on next login.')) return;
+  $('ldr').classList.remove('hidden');
+  await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'resetPin', userEmail: uMail, targetEmail }) });
+  await syncData(true);
+  alert('PIN reset done for ' + targetEmail);
 }
 
 </script>
