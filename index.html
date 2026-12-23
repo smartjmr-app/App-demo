@@ -1042,6 +1042,12 @@ function renderJMR() {
 }
 
 function openJMR(id = '') {
+  if (!id) {
+    const activeDemoCount = (DB.jmrHeaders || []).filter(j => String(j.Status) !== 'Cancelled').length;
+    if (activeDemoCount >= 3) {
+      return alert('Demo Limit Reached: Maximum 3 JMR entries are allowed in the Demo App. Contact ScaleAxis for the Full Enterprise Version!');
+    }
+  }
   goPg(1);
   if ($('mSector')) { $('mSector').value = 'Civil Work'; onSectorChg(); }
   const activeProjs = DB.projects.filter(
