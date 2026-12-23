@@ -13,11 +13,11 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 html,body{overflow-x:hidden;background:#cbd5e1;color:#1e293b}
 body{display:flex;justify-content:center;min-height:100vh}
-.app{width:100%;max-width:500px;background:var(--bg);min-height:100vh;padding-bottom:76px;position:relative;overflow-x:hidden}
+.app{width:100%;max-width:480px;background:var(--bg);min-height:100vh;padding-bottom:76px;position:relative;overflow-x:hidden;box-shadow:0 0 30px rgba(15,41,74,.08)}
 .hdr{background:linear-gradient(135deg,#0f294a,#1e3a8a);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:30}
 .hbtn{position:relative;background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;margin-left:5px}
 .nbadge{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:10px;padding:1px 5px;border-radius:10px}
-.bnav{position:fixed;bottom:0;width:100%;max-width:500px;background:#fff;border-top:1px solid #cbd5e1;display:flex;justify-content:space-around;padding:8px 0;z-index:30}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #cbd5e1;display:flex;justify-content:space-around;padding:8px 0;z-index:30}
 .nbtn{background:none;border:none;color:#64748b;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;cursor:pointer}
 .nbtn.active{color:var(--blue);font-weight:700}
 .box{padding:12px}
@@ -41,10 +41,12 @@ input,select{width:100%;min-width:0;padding:9px 10px;border:1px solid #cbd5e1;bo
 .chks{display:flex;flex-wrap:wrap;gap:6px}
 .pill{display:flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid #cbd5e1;padding:5px 8px;border-radius:6px;font-size:12px}
 .pill input{width:auto}
-.sbox{border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px;background:#f8fafc}
+.sbox{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:8px;background:#f8fafc}
 .sbox.lck{opacity:.6;background:#e2e8f0}
-canvas.pad{width:100%;height:95px;background:#fff;border:1px dashed #94a3b8;border-radius:6px;touch-action:none;display:block}
+canvas.pad{width:100%;height:95px;background:#fff;border:1px dashed #94a3b8;border-radius:8px;touch-action:none;display:block}
+canvas.pad.expanded{height:200px!important}
 .simg{width:100%;height:95px;object-fit:contain;background:#fff;border-radius:6px}
+.simg.expanded{height:200px}
 .mdl{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
 .mbody{background:#fff;border-radius:16px;width:100%;max-width:460px;padding:16px;max-height:82vh;overflow-y:auto;box-shadow:0 10px 25px rgba(0,0,0,.3)}
 .mbody { background: #fff; border-radius: 16px; width: 100%; max-width: 480px; padding: 18px; max-height: 85vh; overflow-y: auto; }
@@ -59,6 +61,8 @@ canvas.pad{width:100%;height:95px;background:#fff;border:1px dashed #94a3b8;bord
 #printArea{display:none}
 table.a4{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
 table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left}
+.pdf-report{position:relative;min-height:266mm}
+.pdf-watermark{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%) rotate(-32deg);color:rgba(15,41,74,.055);font-size:46px;font-weight:900;letter-spacing:4px;white-space:nowrap;pointer-events:none;z-index:2}
   /* Universal Mobile Responsive Shield */
   html, body { max-width: 100%; overflow-x: hidden; }
   img, svg, canvas, input, select, button, textarea { max-width: 100%; box-sizing: border-box; }
@@ -66,19 +70,52 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
   .tbl-wrap, .ovx { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .pad { width: 100% !important; max-width: 100%; touch-action: none; }
   .mbody, .modal-box { width: 95%; max-width: 540px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; }
+#loginScr{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-start;padding:0 0 22px;background:#f1f5f9}
+.login-hero{position:relative;isolation:isolate;overflow:hidden;min-height:290px;padding:36px 20px 54px;text-align:center;color:#fff;background:linear-gradient(165deg,#082348 0%,#0d356b 58%,#13488e 100%)}
+.login-hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.login-brand{position:relative;z-index:1}
+.login-brand h1{margin:0;font-size:30px;font-weight:750;letter-spacing:-.4px;color:#fff}
+.login-brand p{margin:3px 0 0;font-size:14px;color:#cbd5e1}
+#loginScr>.card{position:relative;z-index:2;margin:-24px 14px 0;padding:26px 22px;border:0;border-radius:24px;box-shadow:0 -8px 26px rgba(15,23,42,.12)}
+#loginScr>.card>div:first-child{margin-bottom:18px!important}
+#loginScr>.card>div:first-child h2{font-size:22px!important}
+#loginScr #lBtn{background:linear-gradient(135deg,#0f294a,#1e4b8f);border-radius:12px;padding:13px;box-shadow:0 5px 14px rgba(15,41,74,.18)}
+#topHdr{background:linear-gradient(135deg,#082348,#164b8b);box-shadow:0 3px 14px rgba(15,41,74,.18)}
+.dashboard-title{font-size:17px;font-weight:800;color:#0f294a;margin:2px 0 12px}
+.status-chips{display:flex;gap:7px;overflow-x:auto;padding:1px 0 10px;scrollbar-width:none}
+.status-chips::-webkit-scrollbar{display:none}
+.status-chip{flex:0 0 auto;border:1px solid #dbe3ee;border-radius:999px;padding:7px 12px;background:#fff;color:#475569;font-size:12px;font-weight:750;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.status-chip[data-st="PENDING"]{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.status-chip[data-st="APPROVED"]{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.status-chip[data-st="RETURNED"]{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+.status-chip.active{background:#0f294a;border-color:#0f294a;color:#fff;box-shadow:0 3px 10px rgba(15,41,74,.18)}
+.status-chip[data-st="PENDING"].active{background:#b45309;border-color:#b45309;color:#fff}
+.status-chip[data-st="APPROVED"].active{background:#047857;border-color:#047857;color:#fff}
+.status-chip[data-st="RETURNED"].active{background:#be123c;border-color:#be123c;color:#fff}
+.create-jmr-btn{background:linear-gradient(110deg,#12345f,#2563eb)!important;border-radius:12px;padding:13px 16px;box-shadow:0 6px 16px rgba(37,99,235,.2);font-size:14px}
+.jmr-stepper{display:flex;gap:3px;margin:0 0 14px;padding:5px;background:#0f294a;border-radius:999px}
+.jmr-step{flex:1;padding:8px 3px;border-radius:999px;color:#cbd5e1;text-align:center;font-size:10.5px;font-weight:750;white-space:nowrap;transition:background .15s,color .15s}
+.jmr-step.active{background:#2563eb;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ded-remove{width:25px;height:25px;border:0;border-radius:50%;background:#fee2e2;color:#b91c1c;font-weight:800;cursor:pointer}
+#userProfMdl{position:fixed;inset:0;z-index:9999;display:block;padding:0;background:transparent}
+#userProfMdl .mbody{position:fixed;top:58px;right:max(14px,calc((100vw - 480px)/2 + 14px));width:300px;max-width:calc(100vw - 28px);max-height:calc(100vh - 76px);padding:16px;border-radius:16px}
+.profile-meta{overflow-wrap:anywhere;color:#475569;font-size:12px;line-height:1.5}
 </style>
 </head>
 <body oncontextmenu="return false">
 <div class="app" id="appRoot">
   <header id="topHdr" class="hdr hidden">
     <div style="display:flex;align-items:center;gap:10px;min-width:0">
-      <svg width="34" height="34" viewBox="0 0 64 64" style="flex-shrink:0">
-        <rect width="64" height="64" rx="14" fill="#0f294a"/>
-        <path d="M12 14V52H50Z" fill="#1e3a8a" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M19 31V45H33Z" fill="#0f294a"/>
-        <rect x="33" y="10" width="21" height="26" rx="3.5" fill="#f59e0b" stroke="#0f294a" stroke-width="2"/>
-        <path d="M38 17H49M38 22H49" stroke="#0f294a" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M39 28L42 31L49 25" stroke="#0f294a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <defs>
+          <linearGradient id="clipGradHeader" x1="14" y1="12" x2="48" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#60C5F8"/><stop offset="55%" stop-color="#3898EC"/><stop offset="100%" stop-color="#2563EB"/></linearGradient>
+          <linearGradient id="silverGradHeader" x1="20" y1="8" x2="54" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+        </defs>
+        <path d="M23 15H18C15.8 15 14 16.8 14 19V48C14 50.2 15.8 52 18 52H39C41.2 52 43 50.2 43 48V44M36 15H39C41.2 15 43 16.8 43 19V24" stroke="url(#clipGradHeader)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M23 16V13.2C23 12.1 23.9 11.2 25 11.2H26.8C27 9.4 28.4 8 30.2 8C32 8 33.4 9.4 33.6 11.2H35.4C36.5 11.2 37.4 12.1 37.4 13.2V16H23Z" fill="url(#silverGradHeader)"/>
+        <circle cx="30.2" cy="11.2" r="1.3" fill="#0B2E5E"/>
+        <rect x="19.5" y="23.5" width="13.5" height="2.8" rx="1.4" fill="#BAE6FD"/><rect x="19.5" y="28.5" width="13.5" height="2.8" rx="1.4" fill="#BAE6FD"/><rect x="19.5" y="33.5" width="9" height="2.8" rx="1.4" fill="#BAE6FD"/>
+        <g transform="translate(40,38) rotate(45)"><rect x="-2.4" y="-16" width="4.8" height="33" rx=".8" fill="url(#silverGradHeader)"/><path d="M-2.4 -6H-.6M-2.4 -2.5H-1M-2.4 1H-.6M-2.4 4.5H-1M-2.4 8H-.6M-2.4 11.5H-1" stroke="#0B2E5E" stroke-width=".95" stroke-linecap="round"/><path d="M-2.4 -16H-10.5L-6.8 -11.5H-2.4V-16ZM2.4 -16H7.5L4.8 -12.5H2.4V-16Z" fill="url(#silverGradHeader)"/><rect x="-3.2" y="-9.5" width="6.4" height="5.2" rx=".8" fill="#E2E8F0"/><path d="M-3.2 -9H-10.5L-6.8 -4.8H-3.2V-9ZM3.2 -9H7.5L4.8 -5.8H3.2V-9Z" fill="#E2E8F0"/></g>
       </svg>
       <div id="compTitle" style="font-weight:800;font-size:16px">SmartJMR</div>
     </div>
@@ -87,22 +124,44 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
 <a href="https://smartjmr-app.github.io/smartjmr-app/" target="_blank" style="background:#f59e0b;color:#0f294a;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800;text-decoration:none;margin-right:4px">🚀 Get Full App</a>
       <button class="hbtn" title="Pending Approval Alerts" onclick="openNotif()">🔔<span id="nCnt" class="nbadge hidden">0</span></button>
 <button class="hbtn" title="Sync Data with Google Sheet" onclick="syncData(true)">↻</button>
-<button class="hbtn" title="Sign Out" onclick="logout()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
+<button class="hbtn" title="My Profile & Sign Out" aria-label="My Profile and Sign Out" onclick="openUserProfile()">👤</button>
     </div>
   </header>
   <div id="ldr" class="ldr hidden">⏳ Syncing...</div>
-  <section id="loginScr" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:20px;background:linear-gradient(180deg,#0f294a 42%,#f1f5f9 42%)">
+  <section id="loginScr">
+    <div class="login-hero">
+      <svg class="login-hero-art" viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="loginTowerFade" cx="240" cy="155" r="300" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff" stop-opacity=".9"/><stop offset="76%" stop-color="#fff" stop-opacity=".62"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <mask id="loginTowerMask"><rect width="480" height="320" fill="url(#loginTowerFade)"/></mask>
+        </defs>
+        <g mask="url(#loginTowerMask)" stroke="#bfdbfe" stroke-width="1" opacity=".2">
+          <path d="M28 320V146L178 72L325 118L452 78V320"/>
+          <path d="M28 146L178 112L325 158L452 126"/><path d="M28 184L178 150L325 196L452 164"/>
+          <path d="M28 222L178 188L325 234L452 202"/><path d="M28 260L178 226L325 272L452 240"/>
+          <path d="M28 298L178 264L325 310L452 278"/>
+          <path d="M66 127V320M104 108V320M141 90V320M178 72V320M215 84V320M252 96V320M289 107V320M325 118V320M357 108V320M389 98V320M420 88V320"/>
+        </g>
+      </svg>
+      <div class="login-brand">
+        <svg width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 9px">
+          <defs>
+            <linearGradient id="clipGradLogin" x1="14" y1="12" x2="48" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#60C5F8"/><stop offset="55%" stop-color="#3898EC"/><stop offset="100%" stop-color="#2563EB"/></linearGradient>
+            <linearGradient id="silverGradLogin" x1="20" y1="8" x2="54" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+          </defs>
+          <path d="M23 15H18C15.8 15 14 16.8 14 19V48C14 50.2 15.8 52 18 52H39C41.2 52 43 50.2 43 48V44M36 15H39C41.2 15 43 16.8 43 19V24" stroke="url(#clipGradLogin)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M23 16V13.2C23 12.1 23.9 11.2 25 11.2H26.8C27 9.4 28.4 8 30.2 8C32 8 33.4 9.4 33.6 11.2H35.4C36.5 11.2 37.4 12.1 37.4 13.2V16H23Z" fill="url(#silverGradLogin)"/>
+          <circle cx="30.2" cy="11.2" r="1.3" fill="#0B2E5E"/>
+          <rect x="19.5" y="23.5" width="13.5" height="2.8" rx="1.4" fill="#BAE6FD"/><rect x="19.5" y="28.5" width="13.5" height="2.8" rx="1.4" fill="#BAE6FD"/><rect x="19.5" y="33.5" width="9" height="2.8" rx="1.4" fill="#BAE6FD"/>
+          <g transform="translate(40,38) rotate(45)"><rect x="-2.4" y="-16" width="4.8" height="33" rx=".8" fill="url(#silverGradLogin)"/><path d="M-2.4 -6H-.6M-2.4 -2.5H-1M-2.4 1H-.6M-2.4 4.5H-1M-2.4 8H-.6M-2.4 11.5H-1" stroke="#0B2E5E" stroke-width=".95" stroke-linecap="round"/><path d="M-2.4 -16H-10.5L-6.8 -11.5H-2.4V-16ZM2.4 -16H7.5L4.8 -12.5H2.4V-16Z" fill="url(#silverGradLogin)"/><rect x="-3.2" y="-9.5" width="6.4" height="5.2" rx=".8" fill="#E2E8F0"/><path d="M-3.2 -9H-10.5L-6.8 -4.8H-3.2V-9ZM3.2 -9H7.5L4.8 -5.8H3.2V-9Z" fill="#E2E8F0"/></g>
+        </svg>
+        <h1>SmartJMR</h1>
+        <p>by ScaleAxis</p>
+      </div>
+    </div>
     <div class="card" style="padding:26px">
       <div style="text-align:center;margin-bottom:14px">
-        <svg width="58" height="58" viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="16" fill="#0f294a"/>
-          <path d="M12 14V52H50Z" fill="#1e3a8a" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M19 31V45H33Z" fill="#0f294a"/>
-          <rect x="33" y="10" width="21" height="26" rx="3.5" fill="#f59e0b" stroke="#0f294a" stroke-width="2"/>
-          <path d="M38 17H49M38 22H49" stroke="#0f294a" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M39 28L42 31L49 25" stroke="#0f294a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        </svg>
-        <h2 style="font-size:22px;margin-top:8px;color:#0f294a">SmartJMR</h2>
+        <h2 style="font-size:22px;margin-top:8px;color:#0f294a">Welcome Back</h2>
         <p style="font-size:12px;color:#64748b">Sign in with your email</p>
       </div>
       <div class="fg"><input id="lEmail" type="email" placeholder="name@company.com" oninput="pinMode='CHECK';$('pinBox').classList.add('hidden');$('lBtn').innerText='Continue →'" /></div>
@@ -116,21 +175,26 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
   </section>
   <main id="appMain" class="box hidden">
     <div id="tabJMR">
+      <div class="dashboard-title">Joint Measurement Reports</div>
       <div class="kpis">
         <div class="kpi"><div style="font-size:10px;color:#64748b;font-weight:700">TOTAL</div><div id="kTot" style="font-size:20px;font-weight:800">0</div></div>
         <div class="kpi amb"><div style="font-size:10px;color:#64748b;font-weight:700">PENDING</div><div id="kPen" style="font-size:20px;font-weight:800;color:#d97706">0</div></div>
         <div class="kpi grn"><div style="font-size:10px;color:#64748b;font-weight:700">APPROVED</div><div id="kApp" style="font-size:20px;font-weight:800;color:#059669">0</div></div>
       </div>
-      <div class="row" style="margin-bottom:8px">
-        <select id="stFilt" onchange="onStatusFilterChange()" style="width:52%">
+      <select id="stFilt" class="hidden" onchange="onStatusFilterChange()">
           <option value="ALL">All Statuses</option>
           <option value="PENDING">Pending Approval</option>
           <option value="Draft">Drafts</option>
           <option value="Approved">Approved</option>
           <option value="Returned_Correction">Returned</option>
-        </select>
-        <button class="btn bsm" onclick="openJMR()">+ Create New JMR</button>
+      </select>
+      <div id="wcChipRow" class="status-chips" role="group" aria-label="Filter JMRs by status">
+        <button type="button" id="wcChAll" class="status-chip active" data-st="ALL" onclick="wcPickChip(this,'ALL')">All (0)</button>
+        <button type="button" id="wcChPen" class="status-chip" data-st="PENDING" onclick="wcPickChip(this,'PENDING')">Pending (0)</button>
+        <button type="button" id="wcChApp" class="status-chip" data-st="APPROVED" onclick="wcPickChip(this,'Approved')">Approved (0)</button>
+        <button type="button" id="wcChRet" class="status-chip" data-st="RETURNED" onclick="wcPickChip(this,'Returned_Correction')">Returned (0)</button>
       </div>
+      <button class="btn create-jmr-btn" style="margin-bottom:12px" onclick="openJMR()">＋ Create New JMR</button>
       <div class="fg" style="display:flex;gap:6px;align-items:center">
   <input id="srchBox" oninput="renderJMR()" placeholder="🔍 Search JMR, tower, contractor..." style="flex:1" />
   <input type="date" id="fDate" onchange="renderJMR()" title="Filter by JMR Date" style="width:132px;padding:9px 6px;font-size:12px" />
@@ -306,10 +370,10 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
         <div><h3>JMR Entry</h3><span id="jStBdg" class="bdg bdg-a">Draft</span></div>
         <button onclick="cls('jMdl')" style="border:none;background:none;font-size:18px">✕</button>
       </div>
-      <div class="g3" style="margin-bottom:10px;text-align:center;font-size:11px;font-weight:700">
-        <div id="st1" style="padding:5px;border-bottom:2px solid var(--blue);color:var(--blue)">1. Details</div>
-        <div id="st2" style="padding:5px;border-bottom:2px solid #cbd5e1;color:#64748b">2. Measure</div>
-        <div id="st3" style="padding:5px;border-bottom:2px solid #cbd5e1;color:#64748b">3. Sign</div>
+      <div class="jmr-stepper" role="group" aria-label="JMR entry steps">
+        <div id="st1" class="jmr-step active">1. Details</div>
+        <div id="st2" class="jmr-step">2. Measure</div>
+        <div id="st3" class="jmr-step">3. Sign</div>
       </div>
       <input type="hidden" id="jId" /><input type="hidden" id="jRev" value="0" />
 
@@ -498,6 +562,23 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
     </div>
   </div>
 </div>
+<div id="userProfMdl" class="hidden" onclick="if(event.target===this)cls('userProfMdl')">
+  <div class="mbody">
+    <div class="row" style="margin-bottom:12px">
+      <strong style="font-size:15px;color:#0f294a">👤 User Profile</strong>
+      <button type="button" class="hbtn" style="color:#475569;background:#f1f5f9" aria-label="Close profile" onclick="cls('userProfMdl')">✕</button>
+    </div>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:12px">
+      <div id="profileName" style="font-size:15px;font-weight:800;color:#0f294a;overflow-wrap:anywhere"></div>
+      <div id="profileEmail" class="profile-meta"></div>
+      <div style="border-top:1px dashed #cbd5e1;margin:8px 0"></div>
+      <div id="profileCompany" class="profile-meta"></div>
+      <div id="profileRole" class="profile-meta"></div>
+      <div id="profileSite" class="profile-meta"></div>
+    </div>
+    <button type="button" class="btn" style="background:#dc2626" onclick="cls('userProfMdl');logout()">Sign Out</button>
+  </div>
+</div>
 <div id="printArea"></div>
   <script>
 const API =
@@ -508,6 +589,7 @@ const $ = id => document.getElementById(id);
 let DB = { projects: [], users: [], itemMaster: [], jmrHeaders: [], jmrItems: [], deductions: [] };
 let uRecs = [], uMail = localStorage.getItem('jmr_mail') || '', projFolder = 'In Progress';
 let items = [], sigs = { 1: '', 2: '', 3: '' };
+const expandedPads = new Set();
 
 document.addEventListener('keydown', e => {
   if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) ||
@@ -631,6 +713,21 @@ function checkUser(m) {
 
 function logout() { localStorage.removeItem('jmr_mail'); location.reload(); }
 
+function openUserProfile() {
+  const first = uRecs[0] || {};
+  const roles = [...new Set(uRecs.map(r => roleLabel(r.Role)))].join(', ') || 'User';
+  const sites = [...new Set(uRecs.map(r => {
+    const p = DB.projects.find(x => String(x.Project_ID) === String(r.Project_ID));
+    return p ? p.Project_Name : 'Assigned site';
+  }))].join(', ') || 'No site assigned';
+  $('profileName').textContent = first.User_Name || uMail;
+  $('profileEmail').textContent = '✉️ ' + uMail;
+  $('profileCompany').textContent = '🏢 ' + (($('compTitle') && $('compTitle').innerText) || 'SmartJMR');
+  $('profileRole').textContent = '🛡️ ' + roles;
+  $('profileSite').textContent = '🏗️ ' + sites;
+  $('userProfMdl').classList.remove('hidden');
+}
+
 function swTab(t) {
   ['tabJMR', 'tabProjects', 'tabTeam'].forEach(x => $(x).classList.add('hidden'));
   ['navJMR', 'navProjects', 'navTeam'].forEach(x => $(x).classList.remove('active'));
@@ -742,6 +839,12 @@ function openNotif() {
   $('nMdl').classList.remove('hidden');
 }
 
+function wcPickChip(btn, stKey) {
+  $('stFilt').value = stKey;
+  document.querySelectorAll('#wcChipRow .status-chip').forEach(chip => chip.classList.toggle('active', chip === btn));
+  onStatusFilterChange();
+}
+
 function getStatusScopedJMRs() {
   const adm = uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'yes');
   let vis = DB.jmrHeaders.filter(j => {
@@ -756,6 +859,10 @@ function getStatusScopedJMRs() {
   $('kTot').innerText = vis.length;
   $('kPen').innerText = vis.filter(j => String(j.Status).includes('Pending')).length;
   $('kApp').innerText = vis.filter(j => j.Status === 'Approved').length;
+  if ($('wcChAll')) $('wcChAll').innerText = 'All (' + vis.length + ')';
+  if ($('wcChPen')) $('wcChPen').innerText = 'Pending (' + $('kPen').innerText + ')';
+  if ($('wcChApp')) $('wcChApp').innerText = 'Approved (' + $('kApp').innerText + ')';
+  if ($('wcChRet')) $('wcChRet').innerText = 'Returned (' + vis.filter(j => j.Status === 'Returned_Correction').length + ')';
 
   const f = $('stFilt').value;
   if (f === 'PENDING') return vis.filter(j => String(j.Status).includes('Pending'));
@@ -764,6 +871,8 @@ function getStatusScopedJMRs() {
 }
 
 function onStatusFilterChange() {
+  const activeKey = { ALL: 'ALL', PENDING: 'PENDING', Approved: 'APPROVED', Returned_Correction: 'RETURNED' }[$('stFilt').value];
+  document.querySelectorAll('#wcChipRow .status-chip').forEach(chip => chip.classList.toggle('active', chip.dataset.st === activeKey));
   const list = getStatusScopedJMRs();
   const projs = [...new Set(list.map(x => x.Project_Name).filter(Boolean))];
   const zones = [...new Set(list.map(x => x.Zone).filter(Boolean))];  $('fProj').innerHTML = '<option value="">All Projects</option>' + projs.map(x => '<option value="' + x + '">' + x + '</option>').join('');
@@ -936,8 +1045,7 @@ function genNo() {
 function goPg(n) {
   [1, 2, 3].forEach(i => {
     $('jPg' + i).classList.toggle('hidden', i !== n);
-    $('st' + i).style.color = i === n ? 'var(--blue)' : '#64748b';
-    $('st' + i).style.borderBottomColor = i === n ? 'var(--blue)' : '#cbd5e1';
+    $('st' + i).classList.toggle('active', i === n);
   });
   if (n === 3) setupPads();
 }
@@ -997,7 +1105,7 @@ function renderDeds() {
     '<span>' + (idx + 1) + '. ' + d.desc + ' (' + d.nos + '×' + d.len + '×' + d.brd + '×' + d.hgt + ') = <b>-' + d.qty + '</b></span>' +
     '<div>' +
     '<button type="button" title="Edit Deduction" onclick="editDed(' + idx + ')" style="font-size:11px;margin-right:6px;border:none;background:none;cursor:pointer">✎</button>' +
-    '<button type="button" title="Remove Deduction" onclick="curDeds.splice(' + idx + ',1);renderDeds()" style="color:red;border:none;background:none;font-weight:bold;cursor:pointer">✕</button>' +
+    '<button type="button" class="ded-remove" title="Remove Deduction" aria-label="Remove deduction" onclick="curDeds.splice(' + idx + ',1);renderDeds()">✕</button>' +
     '</div></div>'
   ).join('');
 }
@@ -1303,14 +1411,18 @@ function setupPads() {
       ? '<div><button type="button" onclick="autoSignPad(' + r.n + ',\'' + r.k + '\')" style="font-size:10px;padding:2px 6px;margin-right:4px;background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd;border-radius:4px;font-weight:700">✍️ Auto-Sign</button>' +
         '<button type="button" onclick="clrPad(' + r.n + ')" style="font-size:10px;padding:2px 6px">Clear</button></div>'
       : '<span style="font-size:10px">🔒 Locked</span>';
-    const body = (sigs[r.n] && !ok) ? '<img src="' + sigs[r.n] + '" class="simg">' : '<canvas id="pad' + r.n + '" class="pad"></canvas>';
-    return '<div class="sbox ' + (ok ? '' : 'lck') + '"><div class="row" style="margin-bottom:4px"><b style="font-size:11px">' + r.l + '</b>' + top + '</div>' + body + '</div>';
+    const expanded = expandedPads.has(r.n);
+    const body = (sigs[r.n] && !ok)
+      ? '<img src="' + sigs[r.n] + '" class="simg' + (expanded ? ' expanded' : '') + '">'
+      : '<canvas id="pad' + r.n + '" class="pad' + (expanded ? ' expanded' : '') + '"></canvas>';
+    const expand = '<button type="button" title="' + (expanded ? 'Collapse signature pad' : 'Expand signature pad') + '" aria-label="' + (expanded ? 'Collapse signature pad' : 'Expand signature pad') + '" onclick="togglePadExpand(' + r.n + ')" style="font-size:10px;padding:2px 6px;margin-right:4px;background:#fff;border:1px solid #cbd5e1;border-radius:5px;cursor:pointer">' + (expanded ? '↙ Collapse' : '↗ Expand') + '</button>';
+    return '<div class="sbox ' + (ok ? '' : 'lck') + '"><div class="row" style="margin-bottom:6px"><b style="font-size:11px">' + r.l + '</b><div style="display:flex;align-items:center;gap:3px">' + expand + top + '</div></div>' + body + '</div>';
   }).join('');
 
   roles.forEach(r => {
     const c = $('pad' + r.n);
     if (!c) return;
-    c.width = c.offsetWidth; c.height = 95;
+    c.width = c.offsetWidth; c.height = expandedPads.has(r.n) ? 200 : 95;
     const ctx = c.getContext('2d'); ctx.lineWidth = 2; ctx.strokeStyle = '#1e3a8a';
     if (sigs[r.n]) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, c.width, c.height); img.src = sigs[r.n]; }
     if (!canSign(r.k)) return;
@@ -1320,6 +1432,12 @@ function setupPads() {
     c.addEventListener('pointermove', e => { if (!dr) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); sigs[r.n] = c.toDataURL(); });
     window.addEventListener('pointerup', () => dr = false);
   });
+}
+
+function togglePadExpand(n) {
+  if (expandedPads.has(n)) expandedPads.delete(n);
+  else expandedPads.add(n);
+  setupPads();
 }
 
 function clrPad(n) { const c = $('pad' + n); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); sigs[n] = ''; }
@@ -1498,7 +1616,7 @@ function prtPDF() {
   const attNote = sitePhotoData
     ? '<div style="margin-top:6px;font-size:11px;font-style:italic;color:#334155">(Note: Site Proof Photo is attached to this JMR — view full image in SmartJMR App)</div>'
     : '';
-  $('printArea').innerHTML = hdrBox + tbl + sumTbl + attNote + sigGrid;
+  $('printArea').innerHTML = '<div class="pdf-report">' + hdrBox + tbl + sumTbl + attNote + sigGrid + '<div class="pdf-watermark">DEMO COPY</div></div>';
   window.print();
 }
 
@@ -1602,7 +1720,7 @@ function buildSingleJMRHtml(j, jItems) {
   }).join('');
   const sigGrid = buildTag('div', 'style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;text-align:center;font-size:12px"', sigBoxes);
 
-  return hdrBox + tbl + sumTbl + attNote + sigGrid;
+  return '<div class="pdf-report">' + hdrBox + tbl + sumTbl + attNote + sigGrid + '<div class="pdf-watermark">DEMO COPY</div></div>';
 }
 
 function printSelectedPDF() {
