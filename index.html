@@ -17,7 +17,7 @@ body{display:flex;justify-content:center;min-height:100vh}
 .hdr{background:linear-gradient(135deg,#0f294a,#1e3a8a);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:30}
 .hbtn{position:relative;background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;margin-left:5px}
 .nbadge{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:10px;padding:1px 5px;border-radius:10px}
-.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #cbd5e1;display:flex;justify-content:space-around;padding:8px 0;z-index:30}
+.bnav{position:fixed;bottom:0;left:0;right:0;width:100%;max-width:480px;margin:0 auto;box-sizing:border-box;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 10px;z-index:30;box-shadow:0 -4px 16px rgba(15,23,42,.05)}
 .nbtn{background:none;border:none;color:#64748b;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;cursor:pointer}
 .nbtn.active{color:var(--blue);font-weight:700}
 .box{padding:12px}
@@ -246,6 +246,10 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
           <button id="fldInProg" class="btn bsm" onclick="swProjFolder('In Progress')">📁 In Progress</button>
           <button id="fldComp" class="btn bout bsm" onclick="swProjFolder('Completed')">✅ Completed</button>
         </div>
+      <div class="srch-wrap" style="margin-bottom:10px">
+        <span>🔍</span>
+        <input id="projSrch" placeholder="Search project name, code or location..." oninput="renderProj()" />
+      </div>
         <button id="btnNewP" class="btn bsm hidden" onclick="openProj()">+ New</button>
       </div>
       <div id="projList"></div>
@@ -1062,147 +1066,51 @@ function autoDetectUnitGrade(txt) {
 function onItemChg() {
   const s = $('mItem');
   $('custBox').classList.toggle('hidden', s.value !== 'OTHER');
+  const sec = $('mSector') ? $('mSector').value : 'Civil Work';
+
+  if (sec === 'Steel Work') {
+    const val = s.value;
+    if (val.includes('Chair')) $('stType').value = 'Chair';
+    else if (val.includes('Pin')) $('stType').value = 'Pin';
+    else if (val.includes('Hook')) $('stType').value = 'Hook';
+    else if (val.includes('Stirrup')) $('stType').value = 'Stirrup';
+    else if (val.includes('Coupler')) $('stType').value = 'Coupler';
+    else $('stType').value = 'Direct';
+    calcSteelPreview();
+    return;
+  }
+
+  if (sec === 'MEP Work') {
+    const val = s.value;
+    const isNosItem = val.includes('Sleeve') || val.includes('Core') || val.includes('Fixture');
+    if (val.includes('Duct')) {
+      $('mepMode').value = 'Duct';
+      $('mUnit').value = 'Sq.m';
+    } else if (isNosItem) {
+      $('mepMode').value = 'Pipe';
+      $('mUnit').value = 'Nos';
+    } else {
+      $('mepMode').value = 'Pipe';
+      $('mUnit').value = 'Rmt';
+    }
+    onMepModeChg();
+    return;
+  }
+
+  if (sec === 'Civil Work') {
+    ['boxNos', 'boxLen', 'boxBrd', 'boxHgt'].forEach(id => $(id).classList.remove('hidden'));
+    $('dimGrid').className = 'g4';
+    $('lblNos').innerText = 'Nos';
+    $('lblLen').innerText = 'L';
+    $('lblBrd').innerText = 'B';
+    $('lblHgt').innerText = 'H';
+  }
+
   const u = s.selectedOptions[0]?.dataset.u;
   if (u) $('mUnit').value = u;
   autoDetectUnitGrade(s.value);
 }
-let curDeds = [];
 
-function addDed() {
-  const desc = $('dDesc').value.trim() || 'Opening';
-  const dn = +$('dNos').value || 1;
-  const dl = +$('dLen').value || 0;
-  const db = $('dBrd').value === '' ? 1 : (+$('dBrd').value || 0);
-  const dh = $('dHgt').value === '' ? 1 : (+$('dHgt').value || 0);
-  if (dl <= 0) return alert('Enter Deduction Length (L)');
-  const qty = +(dn * dl * db * dh).toFixed(3);
-  curDeds.push({ desc, nos: dn, len: dl, brd: db, hgt: dh, qty });
-  ['dDesc', 'dNos', 'dLen', 'dBrd', 'dHgt'].forEach(x => $(x).value = '');
-  renderDeds();
-}
-
-function editDed(idx) {
-  const d = curDeds[idx];
-  $('dDesc').value = d.desc || '';
-  $('dNos').value = d.nos || '';
-  $('dLen').value = d.len || '';
-  $('dBrd').value = d.brd || '';
-  $('dHgt').value = d.hgt || '';
-  curDeds.splice(idx, 1);
-  renderDeds();
-}
-
-function renderDeds() {
-  $('dedList').innerHTML = curDeds.map((d, idx) =>
-    '<div class="row" style="background:#fff;padding:4px 6px;border-radius:4px;font-size:11px;margin-top:3px">' +
-    '<span>' + (idx + 1) + '. ' + d.desc + ' (' + d.nos + '×' + d.len + '×' + d.brd + '×' + d.hgt + ') = <b>-' + d.qty + '</b></span>' +
-    '<div>' +
-    '<button type="button" title="Edit Deduction" onclick="editDed(' + idx + ')" style="font-size:11px;margin-right:6px;border:none;background:none;cursor:pointer">✎</button>' +
-    '<button type="button" class="ded-remove" title="Remove Deduction" aria-label="Remove deduction" onclick="curDeds.splice(' + idx + ',1);renderDeds()">✕</button>' +
-    '</div></div>'
-  ).join('');
-}
-
-let mepDias = ['15mm','20mm','25mm','32mm','40mm','50mm','65mm','75mm','80mm','100mm','110mm','150mm','200mm','250mm','300mm'];
-let mepMats = ['UPVC','GI','CPVC','SWR PVC','MS','HDPE','PVC Conduit','GI Sheet','Copper'];
-function renderMepDrops() {
-  const itemStyle = 'padding:7px 10px;font-size:12.5px;border-bottom:1px solid #f1f5f9;cursor:pointer;color:#0f294a;font-weight:600';
-  const addStyle = 'padding:8px 10px;font-size:12px;background:#ecfdf5;color:#059669;font-weight:800;cursor:pointer;position:sticky;bottom:0';
-  if ($('diaDrop')) $('diaDrop').innerHTML = mepDias.map(d => '<div style="' + itemStyle + '" onclick="pickMepVal(\'mepDia\',\'diaDrop\',\'' + d + '\')">' + d + '</div>').join('') + '<div style="' + addStyle + '" onclick="addCustomMep(\'dia\')">+ Add Dia</div>';
-  if ($('matDrop')) $('matDrop').innerHTML = mepMats.map(m => '<div style="' + itemStyle + '" onclick="pickMepVal(\'mepMat\',\'matDrop\',\'' + m + '\')">' + m + '</div>').join('') + '<div style="' + addStyle + '" onclick="addCustomMep(\'mat\')">+ Add Material</div>';
-}
-function toggleMepDrop(id) {
-  renderMepDrops();
-  const other = id === 'diaDrop' ? 'matDrop' : 'diaDrop';
-  if ($(other)) $(other).classList.add('hidden');
-  if ($(id)) $(id).classList.toggle('hidden');
-}
-function pickMepVal(inpId, dropId, val) {
-  $(inpId).value = val;
-  $(dropId).classList.add('hidden');
-  syncMepSpec();
-}
-function addCustomMep(type) {
-  const val = prompt(type === 'dia' ? 'Enter Custom Dia (e.g. 400mm):' : 'Enter Custom Material (e.g. PPR):');
-  if (!val || !val.trim()) return;
-  const clean = val.trim();
-  if (type === 'dia') { if (!mepDias.includes(clean)) mepDias.unshift(clean); pickMepVal('mepDia', 'diaDrop', clean); }
-  else { if (!mepMats.includes(clean)) mepMats.unshift(clean); pickMepVal('mepMat', 'matDrop', clean); }
-}
-document.addEventListener('click', function(e) {
-  if (!e.target.closest('#mepHelperBox')) {
-    if ($('diaDrop')) $('diaDrop').classList.add('hidden');
-    if ($('matDrop')) $('matDrop').classList.add('hidden');
-  }
-});
-function onStGradeChg() {
-  const v = $('stGradeSel').value;
-  if (v === 'CUSTOM') {
-    const c = prompt('Enter Custom Steel Grade (e.g. Fe600):');
-    if (c && c.trim()) {
-      const opt = document.createElement('option');
-      opt.value = c.trim(); opt.text = c.trim();
-      $('stGradeSel').insertBefore(opt, $('stGradeSel').lastElementChild);
-      $('stGradeSel').value = c.trim(); $('mGrade').value = c.trim();
-    } else { $('stGradeSel').value = 'Fe500D'; $('mGrade').value = 'Fe500D'; }
-  } else { $('mGrade').value = v; }
-}
-function onSectorChg() {
-  const sec = $('mSector') ? $('mSector').value : 'Civil Work';
-  const isSteel = sec === 'Steel Work', isMEP = sec === 'MEP Work';
-  $('steelHelperBox').classList.toggle('hidden', !isSteel);
-  $('mepHelperBox').classList.toggle('hidden', !isMEP);
-  $('dedBox').classList.toggle('hidden', isSteel);
-  $('gradeBox').classList.toggle('hidden', isMEP);
-  $('locBox').style.gridColumn = isMEP ? '1 / -1' : '';
-  $('mGrade').classList.toggle('hidden', isSteel);
-  $('stGradeSel').classList.toggle('hidden', !isSteel);
-  $('boxBrd').classList.toggle('hidden', isSteel);
-  $('boxHgt').classList.toggle('hidden', isSteel);
-  $('dimGrid').className = isSteel ? 'g2' : 'g4';
-  if (isSteel) {
-    $('lblWorkItem').innerText = 'Steel Element / Category';
-    $('mItem').innerHTML = '<option value="Reinforcement Steel — Chair Bar">Chair Bar</option><option value="Reinforcement Steel — Pin / Spacer Bar">Pin / Spacer Bar</option><option value="Reinforcement Steel — Hook / Cross-Tie">Hook / Cross-Tie Bar</option><option value="Reinforcement Steel — Stirrups / Links">Stirrups / Multi-Leg Rings</option><option value="Reinforcement Steel — Rebar Coupler / Threading">Rebar Coupler / Threading</option><option value="Reinforcement Steel — Main / Extra Bars">Main / Extra Reinforcement Bars</option><option value="OTHER">+ Custom Steel Item</option>';
-    $('mUnit').value = 'Kg'; $('lblGrade').innerText = 'Steel Grade'; $('stGradeSel').value = 'Fe500D'; $('mGrade').value = 'Fe500D';
-    $('lblNos').innerText = 'Nos'; $('lblLen').innerText = 'Cut Len (m)'; $('mHgt').value = '1';
-    calcSteelPreview();
-  } else if (isMEP) {
-    $('lblWorkItem').innerText = 'MEP Work Item';
-    $('mItem').innerHTML = '<option value="MEP — UPVC / GI RCC Sleeves">RCC Sleeves (UPVC / GI)</option><option value="MEP — Core Cutting">Core Cutting</option><option value="MEP — Plumbing Piping (CPVC/UPVC/SWR)">Plumbing</option><option value="MEP — Firefighting MS/GI Piping">Firefighting</option><option value="MEP — Electrical Conduiting & Cable Tray">Electrical Conduiting / Cable Tray</option><option value="MEP — HVAC GI Ducting">HVAC GI Ducting</option><option value="MEP — Sanitary / Valve / Point Fixture">Valves / Fixtures / Points</option><option value="OTHER">+ Custom MEP Item</option>';
-    $('mGrade').value = ''; renderMepDrops(); onMepModeChg();
-  } else {
-    $('lblWorkItem').innerText = 'Work Item';
-    $('mItem').innerHTML = DB.itemMaster.map(m => '<option value="' + m.Work_Item + '" data-u="' + m.Default_Unit + '">' + m.Work_Item + '</option>').join('') + '<option value="OTHER">+ Other</option>';
-    $('lblGrade').innerText = 'Grade / Ratio'; $('mGrade').placeholder = 'e.g. M25 or 1:6';
-    $('lblNos').innerText = 'Nos'; $('lblLen').innerText = 'L'; $('lblBrd').innerText = 'B'; $('lblHgt').innerText = 'H';
-    onItemChg();
-  }
-}
-function calcSteelPreview() {
-  const tp = $('stType').value;
-  if (tp === 'Coupler') {
-    const dia = +$('stDia').value || 20;
-    $('mUnit').value = 'Nos'; $('mLen').value = '1'; $('mBrd').value = '1'; $('mHgt').value = '1';
-    $('stDimGrid').classList.add('hidden');
-    $('stInfoTxt').innerText = 'Dia: ' + dia + 'mm  •  Measured in Nos (1 Coupler = 2 Threaded Ends)';
-    return;
-  }
-  const dia = +$('stDia').value || 12;
-  const unitWt = +((dia * dia) / 162).toFixed(3);
-  $('mBrd').value = unitWt; $('mHgt').value = '1';
-  $('stInfoTxt').innerText = 'Dia: ' + dia + 'mm  •  Unit Wt: ' + unitWt + ' kg/m';
-  $('stDimGrid').classList.toggle('hidden', tp === 'Direct');
-  const a = +$('stA').value || 0, b = +$('stB').value || 0, c = +$('stC').value || 0;
-  if (tp === 'Pin') { $('stL1Lbl').innerText = 'Pin Length (m)'; $('stL2Lbl').innerText = 'Extra (m)'; $('stL3Lbl').innerText = 'Extra (m)'; if (a > 0) $('mLen').value = +(a + b + c).toFixed(3); }
-  else if (tp === 'Chair') { $('stL1Lbl').innerText = 'Top Width (m)'; $('stL2Lbl').innerText = 'Leg Height (m)'; $('stL3Lbl').innerText = 'Bottom Foot (m)'; if (a > 0 || b > 0) $('mLen').value = +(a + (2 * b) + (2 * c)).toFixed(3); }
-  else if (tp === 'Hook') { $('stL1Lbl').innerText = 'Straight L (m)'; $('stL2Lbl').innerText = 'Hook 1 (m)'; $('stL3Lbl').innerText = 'Hook 2 (m)'; if (a > 0) $('mLen').value = +(a + b + c).toFixed(3); }
-  else if (tp === 'Stirrup') { $('stL1Lbl').innerText = 'Side A (m)'; $('stL2Lbl').innerText = 'Side B (m)'; $('stL3Lbl').innerText = '2 Hooks Total (m)'; if (a > 0 || b > 0) $('mLen').value = +(2 * (a + b) + c).toFixed(3); }
-}
-function syncMepSpec() {
-  const dia = $('mepDia') ? $('mepDia').value.trim() : '', mat = $('mepMat') ? $('mepMat').value.trim() : '';
-  if (dia && mat) $('mGrade').value = dia + ' - ' + mat;
-  else if (dia || mat) $('mGrade').value = dia || mat;
-}
 function onMepModeChg() {
   const mode = $('mepMode').value;
   if (mode === 'Duct') { $('mUnit').value = 'Sq.m'; $('lblLen').innerText = 'Duct L (m)'; $('lblBrd').innerText = 'Width W (m)'; $('lblHgt').innerText = 'Height H (m)'; }
@@ -1614,7 +1522,8 @@ function prtPDF() {
 }
 
 function buildSingleJMRHtml(j, jItems) {
-  const logoSvg = '<svg width="46" height="46" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f294a"/><path d="M12 14V52H50Z" fill="#1e3a8a" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 31V45H33Z" fill="#0f294a"/><rect x="33" y="10" width="21" height="26" rx="3.5" fill="#f59e0b" stroke="#0f294a" stroke-width="2"/><path d="M38 17H49M38 22H49" stroke="#0f294a" stroke-width="2.2" stroke-linecap="round"/><path d="M39 28L42 31L49 25" stroke="#0f294a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+  const logoSvg = '  const logoSvg = '<svg width="46" height="46" viewBox="0 0 64 64" fill="none"><rect x="2" y="2" width="60" height="60" rx="14" stroke="#0f172a" stroke-width="2.5" fill="#ffffff"/><path d="M23 15H18C15.8 15 14 16.8 14 19V48C14 50.2 15.8 52 18 52H39C41.2 52 43 50.2 43 48V44" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 15H39C41.2 15 43 16.8 43 19V24" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 16V13.2C23 12.1 23.9 11.2 25 11.2H26.8C27 9.4 28.4 8 30.2 8C32 8 33.4 9.4 33.6 11.2H35.4C36.5 11.2 37.4 12.1 37.4 13.2V16H23Z" fill="#0f172a"/><circle cx="30.2" cy="11.2" r="1.4" fill="#ffffff"/><rect x="19.5" y="23.5" width="13.5" height="2.8" rx="1.4" fill="#0f172a"/><rect x="19.5" y="28.5" width="13.5" height="2.8" rx="1.4" fill="#0f172a"/><rect x="19.5" y="33.5" width="9" height="2.8" rx="1.4" fill="#0f172a"/><g transform="translate(40,38) rotate(45)"><rect x="-2.4" y="-16" width="4.8" height="33" rx="0.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/><path d="M-2.4 -6H-0.6M-2.4 -2.5H-1M-2.4 1H-0.6M-2.4 4.5H-1M-2.4 8H-0.6M-2.4 11.5H-1" stroke="#0f172a" stroke-width="1" stroke-linecap="round"/><path d="M-2.4 -16H-10.5L-6.8 -11.5H-2.4V-16Z" fill="#0f172a"/><path d="M2.4 -16H7.5L4.8 -12.5H2.4V-16Z" fill="#0f172a"/><rect x="-3.2" y="-9.5" width="6.4" height="5.2" rx="0.8" fill="#0f172a"/><path d="M-3.2 -9H-10.5L-6.8 -4.8H-3.2V-9Z" fill="#0f172a"/><path d="M3.2 -9H7.5L4.8 -5.8H3.2V-9Z" fill="#0f172a"/></g></svg>';
+
   const revNo = +j.Revision_No || 0;
   const revTxt = revNo > 0 ? ' (Rev-' + String(revNo).padStart(2, '0') + ')' : '';
   const compObj = DB.projects.find(p => p.Project_Name === j.Project_Name);
@@ -1885,19 +1794,35 @@ function swProjFolder(f) {
 }
 
 function renderProj() {
-    const isHO = uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'yes');
+  const isHO = uRecs.some(u => String(u.Is_Company_Admin).trim().toLowerCase() === 'yes');
   const myPids = uRecs.map(u => String(u.Project_ID));
-  const adm = isHO || uRecs.some(u => String(u.Is_Company_Admin).toLowerCase() === 'site_admin');
-  const list = DB.projects.filter(p => (p.Project_Status || 'In Progress') === projFolder && (isHO || myPids.includes(String(p.Project_ID))));
+  const adm = isHO || uRecs.some(u => String(u.Is_Company_Admin).trim().toLowerCase() === 'site_admin');
+  const pq = ($('projSrch') ? $('projSrch').value : '').trim().toLowerCase();
+
+  const list = (DB.projects || new Array()).filter(p => {
+    if ((p.Project_Status || 'In Progress') !== projFolder) return false;
+    if (!isHO && !myPids.includes(String(p.Project_ID))) return false;
+    if (pq && !(String(p.Project_Name) + ' ' + String(p.Project_Code) + ' ' + String(p.Location)).toLowerCase().includes(pq)) return false;
+    return true;
+  });
+
   $('projList').innerHTML = list.length ? list.map(p => {
+    const saList = (DB.users || new Array()).filter(u =>
+      String(u.Project_ID) === String(p.Project_ID) &&
+      String(u.Is_Company_Admin).trim().toLowerCase() === 'site_admin'
+    );
+    const saInfo = saList.length
+      ? '<div style="font-size:11px;color:#0369a1;margin-top:3px">👤 Site Admin: <b>' + saList.map(s => escHtml(s.User_Name) + ' (' + escHtml(s.User_Email) + ')').join(', ') + '</b></div>'
+      : '';
     const acts = adm ? '<div style="margin-top:8px;display:flex;gap:6px">' +
-      '<button class="btn bout bsm" onclick="openProj(\'' + p.Project_ID + '\')">✎ Edit</button>' +
-      '<button class="btn bsm" style="background:#475569" onclick="togProjSt(\'' + p.Project_ID + '\')">' +
-      (projFolder === 'In Progress' ? '✅ Mark Completed' : '↩ Reopen') + '</button></div>' : '';
-    return '<div class="card"><div class="row"><b>' + p.Project_Name + ' (' + (p.Project_Code || '') + ')</b>' +
-      '<span class="bdg">' + (p.Location || '') + '</span></div>' +
-      '<div style="font-size:11px;color:#475569;margin-top:4px">🏢 Towers: ' + (p.Zones_List || '-') + '<br>👷 Contractors: ' + (p.Contractors_List || '-') + '</div>' + acts + '</div>';
-  }).join('') : '<p style="text-align:center;color:#64748b">No projects in this folder</p>';
+      '<button type="button" class="btn bout bsm" onclick="event.stopPropagation();openProj(\'' + p.Project_ID + '\')">✎ Edit</button>' +
+      '<button type="button" class="btn bsm" style="background:#475569" onclick="event.stopPropagation();togProjSt(\'' + p.Project_ID + '\')">' + (projFolder === 'In Progress' ? '✅ Mark Completed' : '↩ Reopen') + '</button></div>' : '';
+    return '<div class="card" style="cursor:pointer" onclick="openProj(\'' + p.Project_ID + '\')">' +
+      '<div class="row"><b>' + escHtml(p.Project_Name) + ' (' + escHtml(p.Project_Code || '') + ')</b><span class="bdg">' + escHtml(p.Location || '') + '</span></div>' +
+      saInfo +
+      '<div style="font-size:11px;color:#475569;margin-top:4px">🏢 Towers: ' + escHtml(p.Zones_List || '-') + '<br>👷 Contractors: ' + escHtml(p.Contractors_List || '-') + '</div>' +
+      acts + '</div>';
+  }).join('') : '<p style="text-align:center;color:#64748b;padding:16px">No matching projects found</p>';
 }
 
 function openProj(id = '') {
@@ -2005,30 +1930,10 @@ function renderTeamProj() {
   ).join('');
 }
 
-async function reqInAppUpgrade() {
-  const selPlan = $('inAppAddon').value;
-  if (!confirm('Send request for "' + selPlan + '"?')) return;
-  const c = DB.company || {};
-  $('ldr').classList.remove('hidden');
-  const raw = await fetch(API, {
-    method: 'POST',
-    body: JSON.stringify({
-      action: 'autoRegisterCompany',
-      plan: selPlan,
-      name: uRecs[0]?.User_Name || '',
-      company: c.Company_Name || $('compTitle').innerText,
-      email: uMail,
-      phone: c.Phone || ''
-    })
-  });
-  const res = await raw.json();
-  $('ldr').classList.add('hidden');
-  if (res.status === 'success') {
-    alert('✅ Request submitted for ' + selPlan + '! Our team will share the payment link shortly.');
-  } else {
-    alert(res.message || 'Could not submit request.');
-  }
+function reqInAppUpgrade() {
+  alert('Demo Mode: Plan upgrades & add-on requests are disabled in the Demo App. Click "🚀 Get Full App" at the top to subscribe to SmartJMR Enterprise!');
 }
+
 function openTeam(pid) {
   const p = DB.projects.find(x => String(x.Project_ID) === String(pid));
   $('tmProjId').value = pid;
