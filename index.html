@@ -1063,8 +1063,6 @@ function autoDetectUnitGrade(txt) {
   }
 }
 
-const escHtml = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 let curDeds = [];
 function addDed() {
   const n = +$('dNos').value || 1, l = +$('dLen').value || 0, b = +$('dBrd').value || 1, h = +$('dHgt').value || 1;
