@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
 <meta name="theme-color" content="#0f294a" />
 <title>SmartJMR</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B2E5E'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='%2360C5F8' font-size='32' font-family='sans-serif' font-weight='bold'>S</text></svg>">
 <script>
 (function(){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.'+'com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';document.head.appendChild(s);})();
 </script>
@@ -2134,9 +2135,6 @@ function shareAppTeam() {
 window.open(waBase + encodeURIComponent(msg), '_blank');
   }
 }
-
-if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
-let readyShareFile = null, readyShareBlob = null, readyShareName = '', readySharePages = '';
 
 function openShareChoice() {
   if (!selJMRs.size) return alert('Please select at least 1 JMR (tap checkbox on any JMR card)');
