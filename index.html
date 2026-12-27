@@ -122,7 +122,7 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
     </div>
     <div style="flex-shrink:0">
 <button id="loginInstBtn" type="button" class="btn bout hidden" style="margin-top:8px" onclick="installPWA()">📲 Install SmartJMR App</button>
-<a href="https://smartjmr-app.github.io/smartjmr-app/" target="_blank" style="background:#f59e0b;color:#0f294a;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800;text-decoration:none;margin-right:4px">🚀 Get Full App</a>
+<a href="https://smartjmr-app.github.io/App-info/" target="_blank" style="background:#f59e0b;color:#0f294a;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800;text-decoration:none;margin-right:4px">🚀 Get Full App</a>
       <button class="hbtn" title="Pending Approval Alerts" onclick="openNotif()">🔔<span id="nCnt" class="nbadge hidden">0</span></button>
 <button class="hbtn" title="Sync Data with Google Sheet" onclick="syncData(true)">↻</button>
 <button class="hbtn" title="My Profile & Sign Out" aria-label="My Profile and Sign Out" onclick="openUserProfile()">👤</button>
@@ -362,10 +362,10 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
         <button onclick="cls('jMdl')" style="border:none;background:none;font-size:18px">✕</button>
       </div>
       <div class="jmr-stepper" role="group" aria-label="JMR entry steps">
-        <div id="st1" class="jmr-step active">1. Details</div>
-        <div id="st2" class="jmr-step">2. Measure</div>
-        <div id="st3" class="jmr-step">3. Sign</div>
-      </div>
+  <div id="st1" class="jmr-step active" style="cursor:pointer" onclick="goPg(1)">1. Details</div>
+  <div id="st2" class="jmr-step" style="cursor:pointer" onclick="goPg(2)">2. Measure</div>
+  <div id="st3" class="jmr-step" style="cursor:pointer" onclick="goPg(3)">3. Sign</div>
+</div>
       <input type="hidden" id="jId" /><input type="hidden" id="jRev" value="0" />
 
       <div id="jPg1">
@@ -957,6 +957,8 @@ function openJMR(id = '') {
       return alert('Demo Limit Reached: Maximum 3 JMR entries are allowed in the Demo App. Contact ScaleAxis for the Full Enterprise Version!');
     }
   }
+$('mSector').value = 'Civil Work';
+onSectorChg();
   goPg(1);
   if ($('mSector')) { $('mSector').value = 'Civil Work'; onSectorChg(); }
   const activeProjs = DB.projects.filter(
@@ -1043,9 +1045,16 @@ function genNo() {
 function goPg(n) {
   [1, 2, 3].forEach(i => {
     $('jPg' + i).classList.toggle('hidden', i !== n);
-    $('st' + i).classList.toggle('active', i === n);
+    if ($('st' + i)) {
+      $('st' + i).classList.toggle('active', i !== n);
+    }
   });
-  if (n === 3) setupPads();
+  if (n === 2 && typeof onSectorChg === 'function' && !$('mItem').options.length) {
+    onSectorChg();
+  }
+  if (n === 3 && typeof setupPads === 'function') {
+    setupPads();
+  }
 }
 
 function autoDetectUnitGrade(txt) {
@@ -1165,6 +1174,27 @@ function toggleMepDrop(id) {
 function syncMepSpec() {
   const d = $('mepDia').value.trim(), m = $('mepMat').value.trim();
   if (d || m) $('mGrade').value = [d, m].filter(Boolean).join(' ');
+}
+function onMepModeChg() {
+  const md = $('mepMode').value;
+  if (md === 'Duct') {
+    $('mUnit').value = 'Sq.m';
+    $('lblLen').innerText = 'W (m)';
+    $('lblBrd').innerText = 'H (m)';
+    $('lblHgt').innerText = 'L (m)';
+  } else {
+    $('mUnit').value = 'Rmt';
+    $('lblLen').innerText = 'L';
+    $('lblBrd').innerText = 'B';
+    $('lblHgt').innerText = 'H';
+  }
+}
+
+function autoDetectUnitGrade(txt) {
+  const t = String(txt || '').toLowerCase();
+  if (/m15|m20|m25|m30|m35|m40|rcc|pcc|footing|column|beam|slab/.test(t)) $('mUnit').value = 'Cu.m';
+  else if (/plaster|tile|flooring|paint|waterproof|shutter|formwork/.test(t)) $('mUnit').value = 'Sq.m';
+  else if (/brick|aac|block|excavat|soling/.test(t)) $('mUnit').value = 'Cu.m';
 }
 
 function onItemChg() {
@@ -2256,6 +2286,8 @@ async function triggerVia(mode) {
   a.click();
   if (mode === 'whatsapp') {
     const waBase = 'https://' + 'wa.me/?text=';
+
+
     window.open(waBase + encodeURIComponent('Please find the attached SmartJMR file: ' + readyShareName), '_blank');
   } else if (mode === 'mail') {
     window.location.href = 'mailto:?subject=' + encodeURIComponent('SmartJMR Report: ' + readyShareName) + '&body=' + encodeURIComponent('Please find the downloaded SmartJMR report (' + readyShareName + ') attached.');
