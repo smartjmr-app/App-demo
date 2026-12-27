@@ -53,26 +53,16 @@ canvas.pad.expanded{height:200px!important}
 .mbody { background: #fff; border-radius: 16px; width: 100%; max-width: 480px; padding: 18px; max-height: 85vh; overflow-y: auto; }
 .ldr{position:fixed;inset:0;background:rgba(15,23,42,.7);color:#fff;z-index:60;display:flex;align-items:center;justify-content:center;font-weight:700}
 .hidden{display:none!important}
-@page { size: A4; margin: 0; }
 @media print {
-  @page { size: A4 portrait; margin: 8mm; }
+  @page { size: A4 portrait; margin: 6mm; }
+  html, body { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
   body * { visibility: hidden !important; }
   #printArea, #printArea * { visibility: visible !important; }
-  #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 14mm; background: #fff; }
+  #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .pdf-report { width: 100% !important; max-width: 100% !important; padding: 2mm !important; box-sizing: border-box !important; }
+  table.a4 { width: 100% !important; font-size: 11px !important; }
 }
-#printArea{display:none}
-table.a4{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
-table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left}
-.pdf-report {
-  position: relative;
-  width: 100%;
-  height: auto !important;
-  min-height: 0 !important;
-  padding: 6mm 8mm !important;
-  box-sizing: border-box;
-  display: block !important;
-  background: #fff;
-}
+
 .pdf-watermark{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%) rotate(-32deg);color:rgba(15,41,74,.055);font-size:46px;font-weight:900;letter-spacing:4px;white-space:nowrap;pointer-events:none;z-index:2}
   /* Universal Mobile Responsive Shield */
   html, body { max-width: 100%; overflow-x: hidden; }
