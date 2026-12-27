@@ -55,6 +55,7 @@ canvas.pad.expanded{height:200px!important}
 .hidden{display:none!important}
 @page { size: A4; margin: 0; }
 @media print {
+  @page { size: A4 portrait; margin: 8mm; }
   body * { visibility: hidden !important; }
   #printArea, #printArea * { visibility: visible !important; }
   #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 14mm; background: #fff; }
@@ -62,7 +63,16 @@ canvas.pad.expanded{height:200px!important}
 #printArea{display:none}
 table.a4{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
 table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left}
-.pdf-report{position:relative;min-height:266mm}
+.pdf-report {
+  position: relative;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 6mm 8mm !important;
+  box-sizing: border-box;
+  display: block !important;
+  background: #fff;
+}
 .pdf-watermark{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%) rotate(-32deg);color:rgba(15,41,74,.055);font-size:46px;font-weight:900;letter-spacing:4px;white-space:nowrap;pointer-events:none;z-index:2}
   /* Universal Mobile Responsive Shield */
   html, body { max-width: 100%; overflow-x: hidden; }
@@ -683,7 +693,7 @@ async function doLogin() {
 
 function checkUser(m) {
  uRecs = DB.users.filter(u => String(u.User_Email).trim().toLowerCase() === m && String(u.Status).trim().toLowerCase() === 'active');
-  if (!uRecs.length) return alert('Sheet Users: ' + JSON.stringify(DB.users));
+  if (!uRecs.length) return alert('Invalid demo credentials. Please check Email & Password.');
   $('loginScr').classList.add('hidden');
   $('topHdr').classList.remove('hidden');
   $('appMain').classList.remove('hidden');
