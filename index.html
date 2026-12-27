@@ -1768,7 +1768,7 @@ function buildSingleJMRHtml(j, jItems) {
     const sigGrid = buildTag('div', 'style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px;text-align:center;font-size:12px;page-break-inside:avoid;break-inside:avoid"', sigBoxes);
 
   return '<div class="pdf-report" style="height:auto !important;min-height:0 !important;display:block !important;padding-bottom:10px">' + hdrBox + tbl + sumTbl + attNote + sigGrid + '<div class="pdf-watermark">DEMO COPY</div></div>';
-
+}
 
 function printSelectedPDF() {
   if (!selJMRs.size) return alert('Please select at least 1 JMR (tap checkbox or long-press any JMR card)');
