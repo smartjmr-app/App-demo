@@ -362,9 +362,9 @@ table.a4 th,table.a4 td{border:1px solid #1e293b;padding:7px 6px;text-align:left
         <button onclick="cls('jMdl')" style="border:none;background:none;font-size:18px">✕</button>
       </div>
       <div class="jmr-stepper" role="group" aria-label="JMR entry steps">
-  <div id="st1" class="jmr-step active" style="cursor:pointer" onclick="goPg(1)">1. Details</div>
-  <div id="st2" class="jmr-step" style="cursor:pointer" onclick="goPg(2)">2. Measure</div>
-  <div id="st3" class="jmr-step" style="cursor:pointer" onclick="goPg(3)">3. Sign</div>
+  <div id="st1" class="jmr-step active" style="cursor:pointer;pointer-events:auto" onclick="goPg(1)">1. Details</div>
+  <div id="st2" class="jmr-step" style="cursor:pointer;pointer-events:auto" onclick="goPg(2)">2. Measure</div>
+  <div id="st3" class="jmr-step" style="cursor:pointer;pointer-events:auto" onclick="goPg(3)">3. Sign</div>
 </div>
       <input type="hidden" id="jId" /><input type="hidden" id="jRev" value="0" />
 
@@ -1042,11 +1042,12 @@ function genNo() {
   const seq = String(DB.jmrHeaders.length + 1).padStart(3, '0');
   $('jNo').value = (p.Project_Code || 'PRJ') + '-' + c + '-' + z + '-JMR-' + seq;
 }
+
 function goPg(n) {
   [1, 2, 3].forEach(i => {
     $('jPg' + i).classList.toggle('hidden', i !== n);
     if ($('st' + i)) {
-      $('st' + i).classList.toggle('active', i !== n);
+      $('st' + i).classList.toggle('active', i === n);
     }
   });
   if (n === 2 && typeof onSectorChg === 'function' && !$('mItem').options.length) {
@@ -1475,7 +1476,17 @@ function togglePadExpand(n) {
   setupPads();
 }
 
-function clrPad(n) { const c = $('pad' + n); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); sigs[n] = ''; }
+function clrPad(n) {
+  const c = $('pad' + n);
+  if (c) {
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#0f294a';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+  }
+  sigs[n] = '';
+}
 
 let corrRemarks = '';
 let wasApproved = false;
