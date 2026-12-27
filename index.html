@@ -1451,7 +1451,7 @@ function setupPads() {
     const body = (sigs[r.n] && !ok)
       ? '<img src="' + sigs[r.n] + '" class="simg' + (expanded ? ' expanded' : '') + '">'
       : '<canvas id="pad' + r.n + '" class="pad' + (expanded ? ' expanded' : '') + '"></canvas>';
-    const expand = '<button type="button" title="' + (expanded ? 'Collapse signature pad' : 'Expand signature pad') + '" aria-label="' + (expanded ? 'Collapse signature pad' : 'Expand signature pad') + '" onclick="togglePadExpand(' + r.n + ')" style="font-size:10px;padding:2px 6px;margin-right:4px;background:#fff;border:1px solid #cbd5e1;border-radius:5px;cursor:pointer">' + (expanded ? '↙ Collapse' : '↗ Expand') + '</button>';
+    const expand = '<button type="button" title="' + (expanded ? 'Shrink signature pad' : 'Expand signature pad') + '" aria-label="' + (expanded ? 'Shrink signature pad' : 'Expand signature pad') + '" onclick="togglePadExpand(' + r.n + ')" style="font-size:10px;padding:2px 6px;margin-right:4px;background:#fff;border:1px solid #cbd5e1;border-radius:5px;cursor:pointer">' + (expanded ? '↙ Shrink' : '↗ Expand') + '</button>';
     return '<div class="sbox ' + (ok ? '' : 'lck') + '"><div class="row" style="margin-bottom:6px"><b style="font-size:11px">' + r.l + '</b><div style="display:flex;align-items:center;gap:3px">' + expand + top + '</div></div>' + body + '</div>';
   }).join('');
 
